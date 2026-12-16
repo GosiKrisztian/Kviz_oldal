@@ -1,0 +1,32 @@
+Kvíz alkalmazás
+
+
+Belépés szükséges e? (Egyelőre talán nem)
+
+Kvíz létrehozás:
+
+Tetszőleges számú kör megadása
+Egy körben tetszőleges számú kérdés lehessen
+Kérdések fajtái:
+ - Saját válasz megadása, 4 opció közüli választás, 3 vagy 4 dolog sorba rendezése, kép alapján saját válasz megadása, hang alapján saját válasz megadása
+Ezek alapján ugye lehessen kép és hang és esetleg videófájlokat is feltölteni mintúgy kérdésekhez és válaszokhoz
+- Bónusz kérdések, mondjuk 3 db, és az nyer aki közelebbi értéket ad meg
+Lehessen nevet adni a kvíznek létrehozásnál
+Ne kelljen előre megadni hogy hány kör és kérdés lesz és azoknak a fajtáját
+A létrehozást el lehessen menteni
+Véglegesíteni ne kelljen a kvízt hogy utólag is lehessen benne javítani és változtatni
+Meg lehessen adni a helyes válaszokat ami majd a játék kivetítésénél szükséges
+A játék kivetítéséhez lehessen a kérdésekhez időzítőt megadni. Szinte egy videó lenne a végeredmény. Vagy mint egy prezentáció. Visszalépés hasznos lenne ha valaki esetleg igényelné hogy újra megnézhessen egy kérdést.
+Egy kör kérdéseinek vetítése után ne lépjünk egyből át annak a válaszaihoz hanem csak gombnyomásra esetleg. 
+ 
+
+~~~~~~~~~~~~~~~~~~~
+Kvíz prezentálása:
+
+Választás az elkészített kvízek közül
+Szabályok bemutatása
+Játék indítása
+x körös játék
+Minden körben x kérdés van
+Minden körben a kérdések megadott számú másodpercig láthatóak
+Minden kör kérdései után legyenek megmutatva a helyes válaszok
