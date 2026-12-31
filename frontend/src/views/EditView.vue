@@ -469,26 +469,26 @@ function getTabLabel(round, index) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#F7F3EB] pb-20 text-[#1C1917]">
+  <div class="min-h-screen bg-[#121518] pb-20 text-stone-100">
     <!-- Sticky Top Bar -->
-    <header class="sticky top-0 z-20 border-b-2 border-stone-800/15 bg-[#F7F3EB]/95 backdrop-blur">
+    <header class="sticky top-0 z-20 border-b border-white/10 bg-[#121518]/95 backdrop-blur">
       <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
         <div class="flex flex-wrap items-center gap-3">
           <router-link
             to="/"
-            class="inline-flex items-center rounded-xl border-2 border-stone-800/15 bg-white px-3.5 py-1.5 text-sm font-bold text-[#1C1917] transition hover:bg-stone-100"
+            class="inline-flex items-center rounded-xl border border-white/15 bg-white/5 px-3.5 py-1.5 text-sm font-bold text-stone-200 transition hover:bg-white/10 hover:text-white"
           >
             ← Főoldal
           </router-link>
           <span
             v-if="isDirty"
-            class="rounded-full border border-amber-500/40 bg-amber-100 px-3 py-0.5 text-xs font-bold text-amber-900"
+            class="rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-3 py-0.5 text-xs font-bold text-[#F59E0B]"
           >
             Nem mentett módosítások
           </span>
           <span
             v-else-if="saveSuccess"
-            class="rounded-full border border-emerald-500/40 bg-emerald-100 px-3 py-0.5 text-xs font-bold text-emerald-800"
+            class="rounded-full border border-[#10B981]/40 bg-[#10B981]/15 px-3 py-0.5 text-xs font-bold text-[#10B981]"
           >
             ✓ {{ saveSuccess }}
           </span>
@@ -499,14 +499,14 @@ function getTabLabel(round, index) {
             v-if="!isLoading && !loadError"
             type="button"
             @click="requestDeleteQuiz"
-            class="inline-flex cursor-pointer items-center rounded-xl border-2 border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-bold text-rose-700 transition hover:bg-rose-100"
+            class="inline-flex cursor-pointer items-center rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2 text-sm font-bold text-rose-300 transition hover:bg-rose-500/25"
           >
             Kvíz törlése
           </button>
 
           <router-link
             :to="`/play/${route.params.id}`"
-            class="inline-flex items-center rounded-xl border-2 border-emerald-600/30 bg-emerald-600 px-4 py-2 text-sm font-bold text-white shadow-xs transition hover:bg-emerald-700"
+            class="inline-flex items-center rounded-xl bg-[#10B981] px-4 py-2 text-sm font-bold text-[#121518] shadow-xs transition hover:bg-emerald-400"
           >
             Játék indítása
           </router-link>
@@ -515,7 +515,7 @@ function getTabLabel(round, index) {
             type="button"
             :disabled="isSaving || isLoading"
             @click="handleSave"
-            class="inline-flex cursor-pointer items-center rounded-xl bg-[#D97706] px-5 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-60"
+            class="inline-flex cursor-pointer items-center rounded-xl bg-[#F59E0B] px-5 py-2 text-sm font-bold text-[#121518] shadow-sm transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {{ isSaving ? 'Mentés...' : 'Mentés' }}
           </button>
@@ -527,19 +527,19 @@ function getTabLabel(round, index) {
       <!-- Loading / Error -->
       <div
         v-if="isLoading"
-        class="rounded-2xl border-2 border-stone-800/15 bg-white p-10 text-center font-semibold text-stone-500"
+        class="rounded-2xl border border-white/15 bg-[#181C20] p-10 text-center font-semibold text-stone-400"
       >
         Kvíz betöltése...
       </div>
 
       <div
         v-else-if="loadError"
-        class="rounded-2xl border-2 border-rose-300 bg-rose-50 p-8 text-center"
+        class="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-8 text-center"
       >
-        <p class="text-lg font-bold text-rose-800">{{ loadError }}</p>
+        <p class="text-lg font-bold text-rose-300">{{ loadError }}</p>
         <router-link
           to="/"
-          class="mt-4 inline-flex rounded-xl border-2 border-stone-800/15 bg-white px-4 py-2 text-sm font-bold text-[#1C1917] hover:bg-stone-100"
+          class="mt-4 inline-flex rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-sm font-bold text-white hover:bg-white/15"
         >
           Vissza a főoldalra
         </router-link>
@@ -549,24 +549,24 @@ function getTabLabel(round, index) {
         <!-- Feedback banners -->
         <div
           v-if="saveSuccess"
-          class="mb-6 rounded-xl border-2 border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800"
+          class="mb-6 rounded-xl border border-[#10B981]/40 bg-[#10B981]/15 px-4 py-3 text-sm font-bold text-[#10B981]"
         >
           ✓ {{ saveSuccess }}
         </div>
         <div
           v-if="saveError"
-          class="mb-6 rounded-xl border-2 border-rose-300 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-800"
+          class="mb-6 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-sm font-bold text-rose-300"
         >
           {{ saveError }}
         </div>
 
         <!-- Quiz Metadata -->
-        <section class="rounded-2xl border-2 border-stone-800/15 bg-white p-6 shadow-xs">
-          <h1 class="font-display text-lg font-bold text-[#1C1917]">Alapadatok</h1>
+        <section class="rounded-2xl border border-white/15 bg-[#181C20] p-6 shadow-xl">
+          <h1 class="font-display text-lg font-bold text-white">Alapadatok</h1>
 
           <div class="mt-4 space-y-4">
             <div>
-              <label for="quiz-title" class="block text-sm font-semibold text-stone-700">
+              <label for="quiz-title" class="block text-sm font-semibold text-stone-300">
                 Kvíz címe
               </label>
               <input
@@ -575,12 +575,12 @@ function getTabLabel(round, index) {
                 type="text"
                 maxlength="255"
                 placeholder="Pl. Péntek esti kocsmakvíz"
-                class="mt-1.5 w-full rounded-xl border-2 border-stone-800/15 bg-[#F7F3EB]/60 px-4 py-2.5 text-base font-bold text-[#1C1917] placeholder-stone-400 focus:border-[#D97706] focus:bg-white focus:outline-none"
+                class="mt-1.5 w-full rounded-xl border border-white/15 bg-[#121518] px-4 py-2.5 text-base font-bold text-white placeholder-stone-500 focus:border-[#F59E0B] focus:outline-none"
               />
             </div>
 
             <div>
-              <label for="quiz-rules" class="block text-sm font-semibold text-stone-700">
+              <label for="quiz-rules" class="block text-sm font-semibold text-stone-300">
                 Szabályok (a játék indításakor jelenik meg a kivetítőn)
               </label>
               <textarea
@@ -589,7 +589,7 @@ function getTabLabel(round, index) {
                 v-autogrow
                 rows="3"
                 placeholder="Pl. Írjátok a válaszokat a csapatlapra! Telefonhasználat tilos. Minden helyes válasz 1 pont."
-                class="mt-1.5 min-h-[80px] w-full resize-none overflow-hidden rounded-xl border-2 border-stone-800/15 bg-[#F7F3EB]/60 px-4 py-2.5 text-sm leading-relaxed text-[#1C1917] placeholder-stone-400 focus:border-[#D97706] focus:bg-white focus:outline-none"
+                class="mt-1.5 min-h-[80px] w-full resize-none overflow-hidden rounded-xl border border-white/15 bg-[#121518] px-4 py-2.5 text-sm leading-relaxed text-stone-100 placeholder-stone-500 focus:border-[#F59E0B] focus:outline-none"
               />
             </div>
           </div>
@@ -599,15 +599,15 @@ function getTabLabel(round, index) {
         <section class="mt-8">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="font-display text-xl font-bold text-[#1C1917]">Körök és kérdések</h2>
-              <p class="text-sm text-stone-600">
+              <h2 class="font-display text-xl font-bold text-white">Körök és kérdések</h2>
+              <p class="text-sm text-stone-400">
                 Válaszd ki a szerkeszteni kívánt kört a fülek segítségével, vagy szerkeszd a döntetlen-feloldó bónusz kérdéseket.
               </p>
             </div>
           </div>
 
           <!-- Horizontal Round + Bonus Tabs Bar -->
-          <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-stone-800/15 bg-white p-2.5 shadow-xs">
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/15 bg-[#181C20] p-2.5 shadow-xl">
             <div class="flex flex-wrap items-center gap-2">
               <button
                 v-for="(round, rIdx) in rounds"
@@ -617,8 +617,8 @@ function getTabLabel(round, index) {
                 class="inline-flex max-w-[230px] cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-bold transition"
                 :class="
                   !isBonusTabActive && rIdx === activeRoundIndex
-                    ? 'bg-[#D97706] text-white shadow-sm'
-                    : 'border border-stone-800/15 bg-[#F7F3EB] text-[#1C1917] hover:bg-stone-200/70'
+                    ? 'bg-[#F59E0B] text-[#121518] shadow-sm'
+                    : 'border border-white/15 bg-white/5 text-stone-200 hover:bg-white/10'
                 "
                 :title="round.title || `${rIdx + 1}. Kör`"
               >
@@ -627,8 +627,8 @@ function getTabLabel(round, index) {
                   class="shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-extrabold"
                   :class="
                     !isBonusTabActive && rIdx === activeRoundIndex
-                      ? 'bg-white/25 text-white'
-                      : 'bg-stone-800/10 text-stone-700'
+                      ? 'bg-[#121518]/20 text-[#121518]'
+                      : 'bg-white/10 text-stone-300'
                   "
                 >
                   {{ round.questions.length }}
@@ -638,7 +638,7 @@ function getTabLabel(round, index) {
               <button
                 type="button"
                 @click="addRound"
-                class="inline-flex cursor-pointer items-center rounded-xl border-2 border-dashed border-[#D97706]/50 bg-amber-50 px-3.5 py-2 text-sm font-bold text-amber-800 transition hover:bg-amber-100"
+                class="inline-flex cursor-pointer items-center rounded-xl border border-dashed border-[#F59E0B]/50 bg-[#F59E0B]/10 px-3.5 py-2 text-sm font-bold text-[#F59E0B] transition hover:bg-[#F59E0B]/20"
               >
                 + Új kör
               </button>
@@ -651,8 +651,8 @@ function getTabLabel(round, index) {
               class="inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition"
               :class="
                 isBonusTabActive
-                  ? 'bg-[#1C1917] text-amber-300 shadow-sm'
-                  : 'border-2 border-amber-500/40 bg-amber-50 text-amber-900 hover:bg-amber-100'
+                  ? 'bg-[#F59E0B] text-[#121518] shadow-sm'
+                  : 'border border-[#F59E0B]/40 bg-[#F59E0B]/10 text-[#F59E0B] hover:bg-[#F59E0B]/20'
               "
             >
               <span>★ Bónusz kérdések (Döntetlenhez)</span>
@@ -660,8 +660,8 @@ function getTabLabel(round, index) {
                 class="rounded-full px-1.5 py-0.5 text-[11px] font-extrabold"
                 :class="
                   isBonusTabActive
-                    ? 'bg-amber-400/20 text-amber-200'
-                    : 'bg-amber-200/80 text-amber-900'
+                    ? 'bg-[#121518]/20 text-[#121518]'
+                    : 'bg-[#F59E0B]/20 text-[#F59E0B]'
                 "
               >
                 {{ bonusQuestions.length }}
@@ -672,13 +672,13 @@ function getTabLabel(round, index) {
           <!-- Empty State if on Round tab with 0 rounds -->
           <div
             v-if="!isBonusTabActive && rounds.length === 0"
-            class="mt-4 rounded-2xl border-2 border-dashed border-stone-800/20 bg-white/80 p-10 text-center"
+            class="mt-4 rounded-2xl border border-dashed border-white/20 bg-[#181C20]/60 p-10 text-center"
           >
-            <p class="font-semibold text-stone-700">Még nincs egyetlen kör sem ebben a kvízben.</p>
+            <p class="font-semibold text-stone-300">Még nincs egyetlen kör sem ebben a kvízben.</p>
             <button
               type="button"
               @click="addRound"
-              class="mt-4 inline-flex cursor-pointer items-center rounded-xl bg-[#D97706] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-amber-700"
+              class="mt-4 inline-flex cursor-pointer items-center rounded-xl bg-[#F59E0B] px-5 py-2.5 text-sm font-bold text-[#121518] shadow-sm hover:bg-amber-400"
             >
               + Első kör hozzáadása
             </button>
@@ -688,21 +688,21 @@ function getTabLabel(round, index) {
           <article
             v-else-if="isBonusTabActive || activeRound"
             :key="isBonusTabActive ? 'bonus-tab' : activeRound.id"
-            class="mt-5 rounded-2xl border-2 border-stone-800/15 bg-white p-6 shadow-xs"
+            class="mt-5 rounded-2xl border border-white/15 bg-[#181C20] p-6 shadow-xl"
           >
             <!-- Normal Round Pager + Settings -->
             <template v-if="!isBonusTabActive && activeRound">
-              <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4">
+              <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
                 <button
                   type="button"
                   :disabled="activeRoundIndex === 0"
                   @click="prevRound"
-                  class="inline-flex cursor-pointer items-center rounded-xl border-2 border-stone-800/15 bg-[#F7F3EB] px-3.5 py-2 text-xs font-bold text-[#1C1917] transition hover:bg-stone-200/70 disabled:cursor-not-allowed disabled:opacity-40"
+                  class="inline-flex cursor-pointer items-center rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-stone-200 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   ← Előző kör
                 </button>
 
-                <span class="rounded-full border border-amber-500/30 bg-amber-100/70 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-amber-900">
+                <span class="rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
                   {{ activeRoundIndex + 1 }} / {{ rounds.length }}. kör
                 </span>
 
@@ -710,29 +710,29 @@ function getTabLabel(round, index) {
                   type="button"
                   :disabled="activeRoundIndex === rounds.length - 1"
                   @click="nextRound"
-                  class="inline-flex cursor-pointer items-center rounded-xl border-2 border-stone-800/15 bg-[#F7F3EB] px-3.5 py-2 text-xs font-bold text-[#1C1917] transition hover:bg-stone-200/70 disabled:cursor-not-allowed disabled:opacity-40"
+                  class="inline-flex cursor-pointer items-center rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-stone-200 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Következő kör →
                 </button>
               </div>
 
               <!-- Active Round Settings -->
-              <div class="flex flex-col gap-4 border-b border-stone-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
+              <div class="flex flex-col gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div class="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-4">
                   <div class="sm:col-span-3">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-amber-800">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-[#F59E0B]">
                       {{ activeRoundIndex + 1 }}. kör címe
                     </label>
                     <input
                       v-model="activeRound.title"
                       type="text"
                       placeholder="Pl. 1. Kör: Általános műveltség"
-                      class="mt-1.5 w-full rounded-xl border-2 border-stone-800/15 bg-[#F7F3EB]/60 px-3.5 py-2 text-base font-bold text-[#1C1917] placeholder-stone-400 focus:border-[#D97706] focus:bg-white focus:outline-none"
+                      class="mt-1.5 w-full rounded-xl border border-white/15 bg-[#121518] px-3.5 py-2 text-base font-bold text-white placeholder-stone-500 focus:border-[#F59E0B] focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-stone-600">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-stone-400">
                       Alap idő (mp)
                     </label>
                     <input
@@ -740,7 +740,7 @@ function getTabLabel(round, index) {
                       type="number"
                       min="1"
                       max="600"
-                      class="mt-1.5 w-full rounded-xl border-2 border-stone-800/15 bg-[#F7F3EB]/60 px-3.5 py-2 text-base font-bold text-[#1C1917] focus:border-[#D97706] focus:bg-white focus:outline-none"
+                      class="mt-1.5 w-full rounded-xl border border-white/15 bg-[#121518] px-3.5 py-2 text-base font-bold text-white focus:border-[#F59E0B] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -751,7 +751,7 @@ function getTabLabel(round, index) {
                     title="Kör mozgatása előrébb"
                     :disabled="activeRoundIndex === 0"
                     @click="moveRound(activeRoundIndex, -1)"
-                    class="inline-flex cursor-pointer items-center justify-center rounded-xl border-2 border-stone-800/15 bg-[#F7F3EB] px-2.5 py-2 text-xs font-bold text-[#1C1917] transition hover:bg-stone-200/70 disabled:cursor-not-allowed disabled:opacity-40"
+                    class="inline-flex cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-white/5 px-2.5 py-2 text-xs font-bold text-stone-200 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     ← Előrébb
                   </button>
@@ -760,14 +760,14 @@ function getTabLabel(round, index) {
                     title="Kör mozgatása hátrébb"
                     :disabled="activeRoundIndex === rounds.length - 1"
                     @click="moveRound(activeRoundIndex, 1)"
-                    class="inline-flex cursor-pointer items-center justify-center rounded-xl border-2 border-stone-800/15 bg-[#F7F3EB] px-2.5 py-2 text-xs font-bold text-[#1C1917] transition hover:bg-stone-200/70 disabled:cursor-not-allowed disabled:opacity-40"
+                    class="inline-flex cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-white/5 px-2.5 py-2 text-xs font-bold text-stone-200 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     Hátrébb →
                   </button>
                   <button
                     type="button"
                     @click="requestRemoveRound(activeRoundIndex)"
-                    class="inline-flex cursor-pointer items-center justify-center rounded-xl border-2 border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
+                    class="inline-flex cursor-pointer items-center justify-center rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2 text-xs font-bold text-rose-300 transition hover:bg-rose-500/25"
                   >
                     Kör törlése
                   </button>
@@ -778,16 +778,16 @@ function getTabLabel(round, index) {
             <!-- Bonus Tab Header -->
             <div
               v-else
-              class="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-5"
+              class="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5"
             >
               <div>
-                <span class="inline-flex items-center rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-amber-900">
+                <span class="inline-flex items-center rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#F59E0B]">
                   ★ Döntetlen-feloldó
                 </span>
-                <h3 class="mt-2 font-display text-lg font-bold text-[#1C1917]">
+                <h3 class="mt-2 font-display text-lg font-bold text-white">
                   Bónusz kérdések (Döntetlenhez)
                 </h3>
-                <p class="mt-1 text-sm text-stone-600">
+                <p class="mt-1 text-sm text-stone-400">
                   Ezek a kérdések nem a normál körökben futnak, hanem a játék végi záróképernyőről indíthatók el külön, ha holtverseny alakul ki.
                 </p>
               </div>
@@ -797,7 +797,7 @@ function getTabLabel(round, index) {
             <div class="mt-5 space-y-4">
               <div
                 v-if="activeQuestions.length === 0"
-                class="rounded-xl border-2 border-dashed border-stone-800/15 bg-[#F7F3EB]/70 p-6 text-center text-sm font-medium text-stone-600"
+                class="rounded-xl border border-dashed border-white/15 bg-[#121518]/60 p-6 text-center text-sm font-medium text-stone-400"
               >
                 {{
                   isBonusTabActive
@@ -809,18 +809,18 @@ function getTabLabel(round, index) {
               <div
                 v-for="(question, qIdx) in activeQuestions"
                 :key="question.id"
-                class="rounded-xl border-2 border-stone-800/15 bg-[#F7F3EB]/55 p-4"
+                class="rounded-xl border border-white/15 bg-[#121518]/80 p-4"
               >
                 <!-- Question Top Controls -->
-                <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-stone-800/10 pb-3">
+                <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
                   <div class="flex flex-wrap items-center gap-3">
-                    <span class="inline-flex items-center rounded-lg bg-[#1C1917] px-2.5 py-1 text-xs font-bold text-white">
+                    <span class="inline-flex items-center rounded-lg border border-[#F59E0B]/30 bg-[#F59E0B]/15 px-2.5 py-1 text-xs font-bold text-[#F59E0B]">
                       {{ isBonusTabActive ? `${qIdx + 1}. bónusz` : `${qIdx + 1}. kérdés` }}
                     </span>
 
                     <select
                       v-model="question.type"
-                      class="rounded-lg border-2 border-stone-800/15 bg-white px-3 py-1.5 text-xs font-bold text-amber-800 focus:border-[#D97706] focus:outline-none"
+                      class="rounded-lg border border-white/15 bg-[#181C20] px-3 py-1.5 text-xs font-bold text-stone-100 focus:border-[#F59E0B] focus:outline-none"
                     >
                       <option
                         v-for="qt in QUESTION_TYPES"
@@ -838,7 +838,7 @@ function getTabLabel(round, index) {
                       title="Kérdés fel"
                       :disabled="qIdx === 0"
                       @click="moveActiveQuestion(qIdx, -1)"
-                      class="cursor-pointer rounded-lg border border-stone-800/15 bg-white px-2.5 py-1 text-xs font-bold text-[#1C1917] transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
+                      class="cursor-pointer rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-bold text-stone-200 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       ↑
                     </button>
@@ -847,14 +847,14 @@ function getTabLabel(round, index) {
                       title="Kérdés le"
                       :disabled="qIdx === activeQuestions.length - 1"
                       @click="moveActiveQuestion(qIdx, 1)"
-                      class="cursor-pointer rounded-lg border border-stone-800/15 bg-white px-2.5 py-1 text-xs font-bold text-[#1C1917] transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
+                      class="cursor-pointer rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-bold text-stone-200 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       ↓
                     </button>
                     <button
                       type="button"
                       @click="requestRemoveQuestion(qIdx)"
-                      class="cursor-pointer rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
+                      class="cursor-pointer rounded-lg border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-xs font-bold text-rose-300 transition hover:bg-rose-500/25"
                     >
                       Kérdés törlése
                     </button>
@@ -864,7 +864,7 @@ function getTabLabel(round, index) {
                 <!-- Prompt + Duration -->
                 <div class="grid grid-cols-1 gap-3 md:grid-cols-12">
                   <div class="md:col-span-10">
-                    <label class="block text-xs font-semibold text-stone-600">
+                    <label class="block text-xs font-semibold text-stone-400">
                       Kérdés szövege
                     </label>
                     <textarea
@@ -872,12 +872,12 @@ function getTabLabel(round, index) {
                       v-autogrow
                       rows="2"
                       placeholder="Írd ide a kérdést..."
-                      class="mt-1 min-h-[80px] w-full resize-none overflow-hidden rounded-xl border-2 border-stone-800/15 bg-white px-3 py-2 text-sm leading-relaxed text-[#1C1917] placeholder-stone-400 focus:border-[#D97706] focus:outline-none"
+                      class="mt-1 min-h-[80px] w-full resize-none overflow-hidden rounded-xl border border-white/15 bg-[#181C20] px-3 py-2 text-sm leading-relaxed text-white placeholder-stone-500 focus:border-[#F59E0B] focus:outline-none"
                     />
                   </div>
 
                   <div class="md:col-span-2">
-                    <label class="block text-xs font-semibold text-stone-600">
+                    <label class="block text-xs font-semibold text-stone-400">
                       Időtartam (mp)
                     </label>
                     <input
@@ -885,14 +885,14 @@ function getTabLabel(round, index) {
                       type="number"
                       min="1"
                       max="600"
-                      class="mt-1 w-full rounded-xl border-2 border-stone-800/15 bg-white px-3 py-2 text-sm font-bold text-[#1C1917] focus:border-[#D97706] focus:outline-none"
+                      class="mt-1 w-full rounded-xl border border-white/15 bg-[#181C20] px-3 py-2 text-sm font-bold text-white focus:border-[#F59E0B] focus:outline-none"
                     />
                   </div>
                 </div>
 
                 <!-- Type: text -->
                 <div v-if="question.type === 'text'" class="mt-3">
-                  <label class="block text-xs font-bold text-emerald-800">
+                  <label class="block text-xs font-bold text-[#10B981]">
                     Helyes válasz
                   </label>
                   <textarea
@@ -900,24 +900,24 @@ function getTabLabel(round, index) {
                     v-autogrow
                     rows="2"
                     placeholder="A kör végén megjelenő helyes válasz..."
-                    class="mt-1 min-h-[80px] w-full resize-none overflow-hidden rounded-xl border-2 border-emerald-600/25 bg-white px-3 py-2 text-sm leading-relaxed text-[#1C1917] placeholder-stone-400 focus:border-emerald-600 focus:outline-none"
+                    class="mt-1 min-h-[80px] w-full resize-none overflow-hidden rounded-xl border border-[#10B981]/35 bg-[#181C20] px-3 py-2 text-sm leading-relaxed text-white placeholder-stone-500 focus:border-[#10B981] focus:outline-none"
                   />
                 </div>
 
                 <!-- Type: true_false -->
                 <div v-else-if="question.type === 'true_false'" class="mt-4">
-                  <label class="block text-xs font-bold text-emerald-800">
+                  <label class="block text-xs font-bold text-[#10B981]">
                     Helyes válasz kiválasztása
                   </label>
                   <div class="mt-2 grid grid-cols-2 gap-3 sm:max-w-sm">
                     <button
                       type="button"
                       @click="question.correctBoolean = true"
-                      class="cursor-pointer rounded-xl border-2 px-4 py-2.5 text-sm font-extrabold transition"
+                      class="cursor-pointer rounded-xl border px-4 py-2.5 text-sm font-extrabold transition"
                       :class="
                         question.correctBoolean === true
-                          ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs'
-                          : 'border-stone-800/15 bg-white text-[#1C1917] hover:bg-stone-100'
+                          ? 'border-[#10B981] bg-[#10B981] text-[#121518] shadow-xs'
+                          : 'border-white/15 bg-[#181C20] text-stone-200 hover:bg-white/10'
                       "
                     >
                       ✓ Igaz
@@ -925,11 +925,11 @@ function getTabLabel(round, index) {
                     <button
                       type="button"
                       @click="question.correctBoolean = false"
-                      class="cursor-pointer rounded-xl border-2 px-4 py-2.5 text-sm font-extrabold transition"
+                      class="cursor-pointer rounded-xl border px-4 py-2.5 text-sm font-extrabold transition"
                       :class="
                         question.correctBoolean === false
-                          ? 'border-rose-600 bg-rose-600 text-white shadow-xs'
-                          : 'border-stone-800/15 bg-white text-[#1C1917] hover:bg-stone-100'
+                          ? 'border-rose-500 bg-rose-500 text-white shadow-xs'
+                          : 'border-white/15 bg-[#181C20] text-stone-200 hover:bg-white/10'
                       "
                     >
                       ✕ Hamis
@@ -939,18 +939,18 @@ function getTabLabel(round, index) {
 
                 <!-- Type: multiple_choice -->
                 <div v-else-if="question.type === 'multiple_choice'" class="mt-4">
-                  <label class="block text-xs font-bold text-emerald-800">
+                  <label class="block text-xs font-bold text-[#10B981]">
                     4 opció (jelöld be rádiógombbal a helyes választ)
                   </label>
                   <div class="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     <div
                       v-for="(letter, oIdx) in OPTION_LETTERS"
                       :key="letter"
-                      class="flex items-center gap-2.5 rounded-xl border-2 px-3 py-2 transition"
+                      class="flex items-center gap-2.5 rounded-xl border px-3 py-2 transition"
                       :class="
                         question.correctOptionIndex === oIdx
-                          ? 'border-emerald-600 bg-emerald-50'
-                          : 'border-stone-800/15 bg-white'
+                          ? 'border-[#10B981] bg-[#10B981]/15'
+                          : 'border-white/15 bg-[#181C20]'
                       "
                     >
                       <input
@@ -959,15 +959,15 @@ function getTabLabel(round, index) {
                         type="radio"
                         :name="`correct-opt-${question.id}`"
                         :value="oIdx"
-                        class="h-4 w-4 cursor-pointer accent-emerald-600"
+                        class="h-4 w-4 cursor-pointer accent-[#10B981]"
                       />
                       <label
                         :for="`q-${question.id}-opt-${oIdx}`"
                         class="cursor-pointer text-xs font-extrabold"
                         :class="
                           question.correctOptionIndex === oIdx
-                            ? 'text-emerald-800'
-                            : 'text-stone-500'
+                            ? 'text-[#10B981]'
+                            : 'text-stone-400'
                         "
                       >
                         {{ letter }}
@@ -976,7 +976,7 @@ function getTabLabel(round, index) {
                         v-model="question.options[oIdx]"
                         type="text"
                         :placeholder="`${letter} opció szövege`"
-                        class="w-full bg-transparent text-sm font-medium text-[#1C1917] placeholder-stone-400 focus:outline-none"
+                        class="w-full bg-transparent text-sm font-medium text-white placeholder-stone-500 focus:outline-none"
                       />
                     </div>
                   </div>
@@ -985,14 +985,14 @@ function getTabLabel(round, index) {
                 <!-- Type: order -->
                 <div v-else-if="question.type === 'order'" class="mt-4">
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <label class="block text-xs font-bold text-amber-900">
+                    <label class="block text-xs font-bold text-[#F59E0B]">
                       Elemek a HELYES sorrendben (3–4 elem; a vetítésnél összekeverve jelenik meg)
                     </label>
                     <button
                       v-if="question.orderItems.length < 4"
                       type="button"
                       @click="addOrderItem(question)"
-                      class="cursor-pointer rounded-lg border border-[#D97706]/40 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800 transition hover:bg-amber-100"
+                      class="cursor-pointer rounded-lg border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-2.5 py-1 text-xs font-bold text-[#F59E0B] transition hover:bg-[#F59E0B]/20"
                     >
                       + Elem hozzáadása
                     </button>
@@ -1004,20 +1004,20 @@ function getTabLabel(round, index) {
                       :key="itemIdx"
                       class="flex items-center gap-2.5"
                     >
-                      <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#1C1917] text-xs font-bold text-amber-300">
+                      <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#F59E0B]/30 bg-[#F59E0B]/15 text-xs font-bold text-[#F59E0B]">
                         {{ itemIdx + 1 }}.
                       </span>
                       <input
                         v-model="question.orderItems[itemIdx]"
                         type="text"
                         :placeholder="`${itemIdx + 1}. helyes elem`"
-                        class="w-full rounded-xl border-2 border-stone-800/15 bg-white px-3 py-1.5 text-sm font-medium text-[#1C1917] placeholder-stone-400 focus:border-[#D97706] focus:outline-none"
+                        class="w-full rounded-xl border border-white/15 bg-[#181C20] px-3 py-1.5 text-sm font-medium text-white placeholder-stone-500 focus:border-[#F59E0B] focus:outline-none"
                       />
                       <button
                         v-if="question.orderItems.length > 3"
                         type="button"
                         @click="removeOrderItem(question, itemIdx)"
-                        class="cursor-pointer rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
+                        class="cursor-pointer rounded-lg border border-rose-500/40 bg-rose-500/15 px-2.5 py-1.5 text-xs font-bold text-rose-300 transition hover:bg-rose-500/25"
                       >
                         Törlés
                       </button>
@@ -1026,20 +1026,20 @@ function getTabLabel(round, index) {
                 </div>
 
                 <!-- Multimedia Upload Slots -->
-                <div class="mt-4 grid grid-cols-1 gap-3 border-t border-stone-800/10 pt-4 md:grid-cols-2">
+                <div class="mt-4 grid grid-cols-1 gap-3 border-t border-white/10 pt-4 md:grid-cols-2">
                   <div
                     v-for="slot in MEDIA_SLOTS"
                     :key="slot.field"
-                    class="rounded-xl border border-stone-800/15 bg-white p-3"
+                    class="rounded-xl border border-white/15 bg-[#181C20] p-3"
                   >
                     <div class="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p class="text-xs font-bold text-[#1C1917]">{{ slot.label }}</p>
-                        <p class="text-[11px] text-stone-500">{{ slot.hint }}</p>
+                        <p class="text-xs font-bold text-stone-100">{{ slot.label }}</p>
+                        <p class="text-[11px] text-stone-400">{{ slot.hint }}</p>
                       </div>
 
                       <label
-                        class="inline-flex cursor-pointer items-center rounded-lg border border-stone-800/15 bg-[#F7F3EB] px-3 py-1.5 text-xs font-bold text-[#1C1917] transition hover:bg-stone-200/70"
+                        class="inline-flex cursor-pointer items-center rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-stone-200 transition hover:bg-white/10"
                         :class="{ 'pointer-events-none opacity-60': uploadingMedia[mediaKey(question.id, slot.field)] }"
                       >
                         <span>
@@ -1062,20 +1062,20 @@ function getTabLabel(round, index) {
 
                     <p
                       v-if="mediaErrors[mediaKey(question.id, slot.field)]"
-                      class="mt-2 text-xs font-semibold text-rose-700"
+                      class="mt-2 text-xs font-semibold text-rose-300"
                     >
                       {{ mediaErrors[mediaKey(question.id, slot.field)] }}
                     </p>
 
                     <div
                       v-if="question[slot.field]"
-                      class="mt-3 flex flex-col gap-2.5 rounded-lg border border-stone-800/10 bg-[#F7F3EB]/70 p-2.5"
+                      class="mt-3 flex flex-col gap-2.5 rounded-lg border border-white/10 bg-[#121518] p-2.5"
                     >
                       <img
                         v-if="getMediaType(question[slot.field]) === 'image'"
                         :src="question[slot.field]"
                         :alt="slot.label"
-                        class="max-h-36 w-auto self-start rounded border border-stone-800/15 object-contain"
+                        class="max-h-36 w-auto self-start rounded border border-white/15 object-contain"
                       />
 
                       <audio
@@ -1090,7 +1090,7 @@ function getTabLabel(round, index) {
                         :href="question[slot.field]"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="truncate text-xs font-semibold text-[#D97706] underline"
+                        class="truncate text-xs font-semibold text-[#F59E0B] underline"
                       >
                         {{ question[slot.field] }}
                       </a>
@@ -1099,7 +1099,7 @@ function getTabLabel(round, index) {
                         <button
                           type="button"
                           @click="clearMedia(question, slot.field)"
-                          class="cursor-pointer rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
+                          class="cursor-pointer rounded-lg border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-xs font-bold text-rose-300 transition hover:bg-rose-500/25"
                         >
                           Média törlése
                         </button>
@@ -1110,11 +1110,11 @@ function getTabLabel(round, index) {
               </div>
 
               <!-- Active Panel Footer Controls -->
-              <div class="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-4">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
                 <button
                   type="button"
                   @click="addQuestionToActiveList"
-                  class="inline-flex cursor-pointer items-center rounded-xl border-2 border-stone-800/15 bg-[#F7F3EB] px-4 py-2 text-sm font-bold text-[#1C1917] transition hover:bg-stone-200/70"
+                  class="inline-flex cursor-pointer items-center rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-bold text-stone-100 transition hover:bg-white/10"
                 >
                   {{ isBonusTabActive ? '+ Új bónusz kérdés' : '+ Új kérdés' }}
                 </button>
@@ -1125,7 +1125,7 @@ function getTabLabel(round, index) {
                       type="button"
                       :disabled="activeRoundIndex === 0"
                       @click="prevRound"
-                      class="inline-flex cursor-pointer items-center rounded-xl border-2 border-stone-800/15 bg-[#F7F3EB] px-3.5 py-2 text-xs font-bold text-[#1C1917] transition hover:bg-stone-200/70 disabled:cursor-not-allowed disabled:opacity-40"
+                      class="inline-flex cursor-pointer items-center rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-stone-200 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       ← Előző kör
                     </button>
@@ -1133,7 +1133,7 @@ function getTabLabel(round, index) {
                       type="button"
                       :disabled="activeRoundIndex === rounds.length - 1"
                       @click="nextRound"
-                      class="inline-flex cursor-pointer items-center rounded-xl border-2 border-stone-800/15 bg-[#F7F3EB] px-3.5 py-2 text-xs font-bold text-[#1C1917] transition hover:bg-stone-200/70 disabled:cursor-not-allowed disabled:opacity-40"
+                      class="inline-flex cursor-pointer items-center rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-stone-200 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       Következő kör →
                     </button>
@@ -1142,7 +1142,7 @@ function getTabLabel(round, index) {
                     type="button"
                     :disabled="isSaving"
                     @click="handleSave"
-                    class="inline-flex cursor-pointer items-center rounded-xl bg-[#D97706] px-5 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-amber-700 disabled:opacity-60"
+                    class="inline-flex cursor-pointer items-center rounded-xl bg-[#F59E0B] px-5 py-2 text-sm font-bold text-[#121518] shadow-sm transition hover:bg-amber-400 disabled:opacity-60"
                   >
                     {{ isSaving ? 'Mentés...' : 'Mentés' }}
                   </button>

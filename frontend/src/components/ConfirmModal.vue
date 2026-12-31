@@ -56,21 +56,21 @@ onUnmounted(() => {
   <Teleport to="body">
     <div
       v-if="open"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/60 p-4 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       @click.self="handleBackdropClick"
     >
-      <div class="w-full max-w-md rounded-2xl border-2 border-stone-800/20 bg-white p-6 text-[#1C1917] shadow-2xl">
+      <div class="w-full max-w-md rounded-2xl border border-white/15 bg-[#181C20] p-6 text-stone-100 shadow-2xl">
         <div class="flex items-start gap-3.5">
-          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-lg font-black text-rose-700 ring-1 ring-rose-300">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-500/40 bg-rose-500/15 text-lg font-black text-rose-300">
             !
           </div>
           <div class="min-w-0 flex-1">
-            <h3 class="font-display text-lg font-bold text-[#1C1917]">
+            <h3 class="font-display text-lg font-bold text-white">
               {{ title }}
             </h3>
-            <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-stone-600">
+            <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-stone-300">
               {{ message }}
             </p>
           </div>
@@ -81,7 +81,7 @@ onUnmounted(() => {
             type="button"
             :disabled="isBusy"
             @click="emit('cancel')"
-            class="cursor-pointer rounded-xl border-2 border-stone-800/15 bg-[#F7F3EB] px-4 py-2 text-sm font-semibold text-[#1C1917] transition hover:bg-stone-200/70 disabled:cursor-not-allowed disabled:opacity-50"
+            class="cursor-pointer rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-stone-200 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {{ cancelLabel }}
           </button>
@@ -89,7 +89,7 @@ onUnmounted(() => {
             type="button"
             :disabled="isBusy"
             @click="emit('confirm')"
-            class="cursor-pointer rounded-xl bg-rose-600 px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+            class="cursor-pointer rounded-xl bg-rose-600 px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {{ isBusy ? 'Törlés...' : confirmLabel }}
           </button>

@@ -101,19 +101,16 @@ function formatDate(isoString) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#F7F3EB] text-[#1C1917]">
+  <div class="min-h-screen bg-[#121518] text-stone-100">
     <div class="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
       <!-- Pub & Quiz Card Hero -->
-      <header class="rounded-2xl border-2 border-stone-800/15 bg-white p-8 shadow-sm">
+      <header class="rounded-2xl border border-white/15 bg-[#181C20] p-8 shadow-2xl">
         <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <span class="inline-flex items-center rounded-full border border-amber-600/30 bg-amber-100/80 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-800">
-              Kvízpakli · Papír &amp; Kivetítő
-            </span>
-            <h1 class="mt-3 font-display text-3xl font-bold tracking-tight text-[#1C1917] sm:text-4xl">
+            <h1 class="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
               Kvíz Készítő
             </h1>
-            <p class="mt-2 max-w-xl text-sm leading-relaxed text-stone-600 sm:text-base">
+            <p class="mt-2 max-w-xl text-sm leading-relaxed text-stone-400 sm:text-base">
               Állíts össze köröket és időzített kvízkártyákat, majd vetítsd ki a csapatoknak. A játékosok papírra írják a válaszokat — nincs szükség belépésre.
             </p>
           </div>
@@ -122,7 +119,7 @@ function formatDate(isoString) {
             type="button"
             :disabled="isCreating"
             @click="handleCreateQuiz"
-            class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#D97706] px-6 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500/40 disabled:cursor-not-allowed disabled:opacity-60"
+            class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#F59E0B] px-6 py-3.5 text-base font-bold text-[#121518] shadow-lg shadow-[#F59E0B]/15 transition hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-[#F59E0B]/50 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <span v-if="isCreating">Létrehozás...</span>
             <span v-else>+ Új kvíz létrehozása</span>
@@ -131,7 +128,7 @@ function formatDate(isoString) {
 
         <div
           v-if="errorMessage"
-          class="mt-5 rounded-xl border-2 border-rose-300 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800"
+          class="mt-5 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-sm font-medium text-rose-300"
         >
           {{ errorMessage }}
         </div>
@@ -140,22 +137,22 @@ function formatDate(isoString) {
       <!-- Saved Quizzes -->
       <section class="mt-10">
         <div class="flex items-center justify-between">
-          <h2 class="font-display text-xl font-bold text-[#1C1917]">
+          <h2 class="font-display text-xl font-bold text-white">
             Korábbi kvízeim
           </h2>
-          <span class="rounded-full border border-stone-800/15 bg-white px-3 py-1 text-xs font-bold text-stone-600">
+          <span class="rounded-full border border-white/15 bg-[#181C20] px-3 py-1 text-xs font-bold text-stone-300">
             {{ savedQuizzes.length }} db
           </span>
         </div>
 
         <div
           v-if="savedQuizzes.length === 0"
-          class="mt-4 rounded-2xl border-2 border-dashed border-stone-800/20 bg-white/70 p-10 text-center"
+          class="mt-4 rounded-2xl border border-dashed border-white/20 bg-[#181C20]/60 p-10 text-center"
         >
-          <p class="text-base font-semibold text-stone-700">
+          <p class="text-base font-semibold text-stone-200">
             Még nincs elmentett kvízed ebben a böngészőben.
           </p>
-          <p class="mt-1 text-sm text-stone-500">
+          <p class="mt-1 text-sm text-stone-400">
             Kattints az „Új kvíz létrehozása” gombra az első kvíz elkészítéséhez!
           </p>
         </div>
@@ -164,29 +161,28 @@ function formatDate(isoString) {
           <li
             v-for="quiz in savedQuizzes"
             :key="quiz.id"
-            class="flex flex-col gap-4 rounded-2xl border-2 border-stone-800/15 bg-white p-5 shadow-xs transition hover:border-stone-800/30 sm:flex-row sm:items-center sm:justify-between"
+            class="flex flex-col gap-4 rounded-2xl border border-white/15 bg-[#181C20] p-5 shadow-lg transition hover:border-white/30 sm:flex-row sm:items-center sm:justify-between"
           >
             <div class="min-w-0">
-              <h3 class="truncate font-display text-lg font-bold text-[#1C1917]">
+              <h3 class="truncate font-display text-lg font-bold text-white">
                 {{ quiz.title || 'Névtelen kvíz' }}
               </h3>
-              <p class="mt-1 text-xs text-stone-500">
-                <span v-if="quiz.updatedAt">Mentve: {{ formatDate(quiz.updatedAt) }} · </span>
-                <span class="font-mono text-stone-400">ID: {{ quiz.id.slice(0, 8) }}...</span>
+              <p v-if="quiz.updatedAt" class="mt-1 text-xs text-stone-400">
+                Mentve: {{ formatDate(quiz.updatedAt) }}
               </p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
               <router-link
                 :to="`/edit/${quiz.id}/${quiz.edit_token}`"
-                class="inline-flex items-center justify-center rounded-xl border-2 border-stone-800/15 bg-[#F7F3EB] px-4 py-2 text-sm font-bold text-[#1C1917] transition hover:bg-stone-200/70"
+                class="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-bold text-stone-100 transition hover:bg-white/10"
               >
                 Szerkesztés
               </router-link>
 
               <router-link
                 :to="`/play/${quiz.id}`"
-                class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white shadow-xs transition hover:bg-emerald-700"
+                class="inline-flex items-center justify-center rounded-xl bg-[#10B981] px-4 py-2 text-sm font-bold text-[#121518] shadow-xs transition hover:bg-emerald-400"
               >
                 Játék indítása
               </router-link>
@@ -195,7 +191,7 @@ function formatDate(isoString) {
                 type="button"
                 title="Kvíz végleges törlése"
                 @click="requestDeleteQuiz(quiz)"
-                class="inline-flex cursor-pointer items-center justify-center rounded-xl border-2 border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100"
+                class="inline-flex cursor-pointer items-center justify-center rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs font-bold text-rose-300 transition hover:bg-rose-500/25"
               >
                 Kvíz törlése
               </button>

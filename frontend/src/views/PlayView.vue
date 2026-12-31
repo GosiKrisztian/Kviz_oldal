@@ -25,6 +25,7 @@ const bonusIndex = ref(0);
 const bonusAnswerIndex = ref(0);
 
 const timeLeft = ref(0);
+const remainingMs = ref(0);
 const totalDuration = ref(30);
 const isPaused = ref(false);
 const isFullscreen = ref(false);
@@ -37,6 +38,7 @@ const audioCurrentTime = ref(0);
 const audioDuration = ref(0);
 
 let timerHandle = null;
+let lastTickTime = 0;
 
 const rounds = computed(() => normalizeRounds(quiz.value?.rounds));
 const bonusQuestions = computed(() => normalizeQuestions(quiz.value?.bonusQuestions, 30));
@@ -117,18 +119,53 @@ const audioProgressPercent = computed(() => {
   return Math.max(0, Math.min(100, (audioCurrentTime.value / audioDuration.value) * 100));
 });
 
-const shuffledOrderItems = computed(() => {
-  const q = activeQuestionItem.value;
-  if (!q || q.type !== 'order') return [];
-  const items = (q.orderItems || []).map((item) => item.trim()).filter(Boolean);
-  return deterministicShuffle(items, `${q.id || ''}-${q.promptText || ''}`);
-});
+function buildShuffledOrderEntries(question) {
+  if (!question || question.type !== 'order') return [];
+  const entries = (question.orderItems || [])
+    .map((item, origIdx) => ({ text: (item || '').trim(), origIdx }))
+    .filter((entry) => entry.text.length > 0);
+  const shuffled = deterministicShuffle(
+    entries,
+    `${question.id || ''}-${question.promptText || ''}`
+  );
+  return shuffled.map((entry, displayIdx) => ({
+    ...entry,
+    letter: OPTION_LETTERS[displayIdx] || String(displayIdx + 1),
+  }));
+}
+
+const shuffledOrderItems = computed(() => buildShuffledOrderEntries(activeQuestionItem.value));
 
 const correctOrderItems = computed(() => {
   const q = activeAnswerItem.value;
   if (!q || q.type !== 'order') return [];
-  return (q.orderItems || []).map((item) => item.trim()).filter(Boolean);
+  const shuffledWithLetters = buildShuffledOrderEntries(q);
+  const letterByOrigIdx = new Map(
+    shuffledWithLetters.map((entry) => [entry.origIdx, entry.letter])
+  );
+  return (q.orderItems || [])
+    .map((item, origIdx) => ({
+      text: (item || '').trim(),
+      letter: letterByOrigIdx.get(origIdx) || OPTION_LETTERS[origIdx] || String(origIdx + 1),
+    }))
+    .filter((entry) => entry.text.length > 0);
 });
+
+const correctOrderLetterSummary = computed(() =>
+  correctOrderItems.value.map((entry) => entry.letter).join(', ')
+);
+
+const isOrderQuestionActive = computed(
+  () => isQuestionPhase.value && activeQuestionItem.value?.type === 'order'
+);
+
+const isOrderAnswerActive = computed(
+  () => isAnswerPhase.value && activeAnswerItem.value?.type === 'order'
+);
+
+const lockViewportHeight = computed(
+  () => phase.value === 'rules' || isOrderQuestionActive.value || isOrderAnswerActive.value
+);
 
 const totalQuestionsCount = computed(() =>
   rounds.value.reduce(
@@ -137,9 +174,35 @@ const totalQuestionsCount = computed(() =>
   )
 );
 
+const displayRulesText = computed(() => {
+  const custom = quiz.value?.rules_text?.trim();
+  return (
+    custom ||
+    'Írjátok fel a válaszokat a papírotokra!\nMinden kérdésnél fut a visszaszámláló.\nA kör végén együtt ellenőrizzük a helyes válaszokat.'
+  );
+});
+
+const rulesTextSizeClass = computed(() => {
+  const text = displayRulesText.value;
+  const lineCount = text.split('\n').length;
+  const length = text.length;
+
+  if (length > 900 || lineCount > 14) {
+    return 'text-sm leading-snug sm:text-base sm:leading-normal lg:text-lg';
+  }
+  if (length > 550 || lineCount > 10) {
+    return 'text-base leading-snug sm:text-lg sm:leading-relaxed lg:text-xl';
+  }
+  if (length > 300 || lineCount > 6) {
+    return 'text-base leading-relaxed sm:text-xl sm:leading-relaxed lg:text-2xl';
+  }
+  return 'text-lg leading-relaxed sm:text-2xl sm:leading-relaxed lg:text-3xl';
+});
+
 const progressPercent = computed(() => {
-  if (!totalDuration.value || totalDuration.value <= 0) return 0;
-  return Math.max(0, Math.min(100, (timeLeft.value / totalDuration.value) * 100));
+  const totalMs = totalDuration.value * 1000;
+  if (!totalMs || totalMs <= 0) return 0;
+  return Math.max(0, Math.min(100, (remainingMs.value / totalMs) * 100));
 });
 
 function formatSeconds(sec) {
@@ -242,9 +305,38 @@ watch(
 
 function clearTimer() {
   if (timerHandle !== null) {
-    clearInterval(timerHandle);
+    cancelAnimationFrame(timerHandle);
     timerHandle = null;
   }
+  lastTickTime = 0;
+}
+
+function tickTimer(now) {
+  if (!isQuestionPhase.value) {
+    clearTimer();
+    return;
+  }
+
+  if (!lastTickTime) {
+    lastTickTime = now;
+  }
+
+  const delta = now - lastTickTime;
+  lastTickTime = now;
+
+  if (!isPaused.value) {
+    const nextRemaining = Math.max(0, remainingMs.value - delta);
+    remainingMs.value = nextRemaining;
+    timeLeft.value = Math.ceil(nextRemaining / 1000);
+
+    if (nextRemaining <= 0) {
+      timeLeft.value = 0;
+      handleTimerExpired();
+      return;
+    }
+  }
+
+  timerHandle = requestAnimationFrame(tickTimer);
 }
 
 function startQuestionTimer() {
@@ -258,19 +350,12 @@ function startQuestionTimer() {
       : Number(currentRound.value?.defaultDurationSec) || 30;
   const duration = Math.max(1, Number(q.durationSec) || fallbackDur);
   totalDuration.value = duration;
+  remainingMs.value = duration * 1000;
   timeLeft.value = duration;
   isPaused.value = false;
+  lastTickTime = performance.now();
 
-  timerHandle = setInterval(() => {
-    if (isPaused.value || !isQuestionPhase.value) return;
-
-    if (timeLeft.value > 1) {
-      timeLeft.value -= 1;
-    } else {
-      timeLeft.value = 0;
-      handleTimerExpired();
-    }
-  }, 1000);
+  timerHandle = requestAnimationFrame(tickTimer);
 }
 
 function handleTimerExpired() {
@@ -465,6 +550,9 @@ function prevStep() {
 
 function togglePause() {
   isPaused.value = !isPaused.value;
+  if (!isPaused.value) {
+    lastTickTime = performance.now();
+  }
 }
 
 function restartQuiz() {
@@ -536,7 +624,10 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col bg-[#121518] font-sans text-stone-100 select-none">
+  <div
+    class="relative flex flex-col bg-[#121518] font-sans text-stone-100 select-none"
+    :class="lockViewportHeight ? 'h-screen overflow-hidden' : 'min-h-screen'"
+  >
     <!-- Hidden Managed Audio Element -->
     <audio
       ref="audioEl"
@@ -549,43 +640,36 @@ onUnmounted(() => {
       @pause="isAudioPlaying = false"
     />
 
-    <!-- Top HUD -->
-    <header class="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#121518]/90 px-6 py-3 text-sm text-stone-400">
-      <div class="flex items-center gap-4">
-        <router-link
-          to="/"
-          class="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 font-semibold text-stone-200 transition hover:bg-white/10 hover:text-white"
-        >
-          ← Kilépés
-        </router-link>
-        <span v-if="quiz" class="hidden font-display font-semibold text-stone-300 sm:inline">
-          {{ quiz.title }}
-        </span>
-      </div>
+    <!-- Floating Corner Controls (No header bar, more space for main content) -->
+    <router-link
+      to="/"
+      class="fixed top-4 left-5 z-30 rounded-xl border border-white/15 bg-[#121518]/80 px-3 py-1.5 text-sm font-semibold text-stone-200 backdrop-blur-xs transition hover:bg-white/10 hover:text-white"
+    >
+      ← Kilépés
+    </router-link>
 
-      <div class="flex items-center gap-3">
-        <span
-          v-if="isBonusMode"
-          class="rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-3 py-1 text-xs font-bold text-[#F59E0B]"
-        >
-          ★ Bónusz (Döntetlenhez)
-        </span>
-        <span
-          v-else-if="quiz && rounds.length > 0 && phase !== 'rules' && phase !== 'finished'"
-          class="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-stone-300"
-        >
-          {{ roundIndex + 1 }} / {{ rounds.length }}. kör
-        </span>
+    <div class="fixed top-4 right-5 z-30 flex items-center gap-2.5 text-sm">
+      <span
+        v-if="isBonusMode"
+        class="rounded-full border border-[#F59E0B]/40 bg-[#121518]/85 px-3 py-1 text-xs font-bold text-[#F59E0B] backdrop-blur-xs"
+      >
+        ★ Bónusz (Döntetlenhez)
+      </span>
+      <span
+        v-else-if="quiz && rounds.length > 0 && phase !== 'rules' && phase !== 'finished'"
+        class="rounded-full border border-white/15 bg-[#121518]/80 px-3 py-1 text-xs font-semibold text-stone-300 backdrop-blur-xs"
+      >
+        {{ roundIndex + 1 }} / {{ rounds.length }}. kör
+      </span>
 
-        <button
-          type="button"
-          @click="toggleFullscreen"
-          class="cursor-pointer rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 font-semibold text-stone-200 transition hover:bg-white/10 hover:text-white"
-        >
-          {{ isFullscreen ? '⛶ Normál nézet' : '⛶ Teljes képernyő' }}
-        </button>
-      </div>
-    </header>
+      <button
+        type="button"
+        @click="toggleFullscreen"
+        class="cursor-pointer rounded-xl border border-white/15 bg-[#121518]/80 px-3 py-1.5 font-semibold text-stone-200 backdrop-blur-xs transition hover:bg-white/10 hover:text-white"
+      >
+        {{ isFullscreen ? '⛶ Normál nézet' : '⛶ Teljes képernyő' }}
+      </button>
+    </div>
 
     <!-- Loading / Error -->
     <main v-if="isLoading" class="flex flex-1 items-center justify-center p-8 text-2xl text-stone-400">
@@ -606,31 +690,34 @@ onUnmounted(() => {
     <main
       v-else-if="quiz"
       class="flex flex-1 flex-col justify-between px-6 sm:px-12 lg:px-20"
-      :class="phase === 'rules' ? 'py-4 overflow-hidden' : 'py-6'"
+      :class="lockViewportHeight ? 'min-h-0 overflow-hidden pt-14 pb-4' : 'pt-14 pb-6'"
     >
       <!-- 1. RULES / TITLE SCREEN (Designed to fit 100vh in Fullscreen without scrolling) -->
       <section
         v-if="phase === 'rules'"
-        class="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center text-center"
+        class="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col items-center justify-center gap-3 text-center sm:gap-5"
       >
-        <span class="rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-4 py-1 text-xs font-bold uppercase tracking-widest text-[#F59E0B] sm:text-sm">
-          Kvíz — Szabályok
-        </span>
 
-        <h1 class="mt-4 font-display text-3xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
+      <h1 class="shrink-0 font-display text-3xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
           {{ quiz.title }}
-        </h1>
+      </h1>
 
-        <div class="mt-5 w-full max-w-4xl rounded-3xl border border-white/15 bg-[#181C20] p-5 shadow-2xl sm:p-8">
-          <p class="max-h-[40vh] overflow-y-auto whitespace-pre-line text-lg leading-relaxed text-stone-200 sm:text-2xl sm:leading-relaxed">
-            {{
-              quiz.rules_text?.trim() ||
-              'Írjátok fel a válaszokat a papírotokra!\nMinden kérdésnél fut a visszaszámláló.\nA kör végén együtt ellenőrizzük a helyes válaszokat.'
-            }}
+      <span class="shrink-0 rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-4 py-1 text-xs font-bold uppercase tracking-widest text-[#F59E0B] sm:text-sm">
+          Kvíz — Szabályok
+      </span>
+
+        
+
+        <div class="flex min-h-0 w-full max-w-4xl flex-initial flex-col justify-center overflow-hidden rounded-3xl border border-white/15 bg-[#181C20] px-6 py-5 shadow-2xl sm:px-10 sm:py-7">
+          <p
+            class="whitespace-pre-line text-stone-200"
+            :class="rulesTextSizeClass"
+          >
+            {{ displayRulesText }}
           </p>
         </div>
 
-        <p class="mt-4 text-sm font-medium text-stone-400 sm:text-base">
+        <p class="shrink-0 text-sm font-medium text-stone-400 sm:text-base">
           {{ rounds.length }} kör · Összesen {{ totalQuestionsCount }} kérdés
           <span v-if="bonusQuestions.length > 0">
             · {{ bonusQuestions.length }} bónusz kérdés
@@ -639,7 +726,7 @@ onUnmounted(() => {
 
         <div
           v-if="rounds.length === 0"
-          class="mt-5 rounded-2xl border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-6 py-3.5 text-base text-amber-200"
+          class="shrink-0 rounded-2xl border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-6 py-3.5 text-base text-amber-200"
         >
           Ehhez a kvízhez még nem tartozik egyetlen kör sem. Adj hozzá köröket a szerkesztőben!
         </div>
@@ -648,7 +735,7 @@ onUnmounted(() => {
           v-else
           type="button"
           @click="startQuiz"
-          class="mt-6 cursor-pointer rounded-2xl bg-[#F59E0B] px-9 py-4 font-display text-xl font-bold text-[#121518] shadow-xl shadow-[#F59E0B]/20 transition hover:scale-[1.02] hover:bg-amber-400 sm:text-2xl"
+          class="shrink-0 cursor-pointer rounded-2xl bg-[#F59E0B] px-9 py-3.5 font-display text-xl font-bold text-[#121518] shadow-xl shadow-[#F59E0B]/20 transition hover:scale-[1.02] hover:bg-amber-400 sm:py-4 sm:text-2xl"
         >
           Játék indítása →
         </button>
@@ -659,17 +746,9 @@ onUnmounted(() => {
         v-else-if="phase === 'round_intro' && currentRound"
         class="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center text-center"
       >
-        <span class="rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-5 py-2 text-lg font-bold uppercase tracking-widest text-[#F59E0B]">
-          {{ roundIndex + 1 }}. kör / {{ rounds.length }}
-        </span>
-
-        <h1 class="mt-8 font-display text-5xl font-bold tracking-tight text-white sm:text-7xl lg:text-8xl">
+        <h1 class="font-display text-5xl font-bold tracking-tight text-white sm:text-7xl lg:text-8xl">
           {{ currentRound.title }}
         </h1>
-
-        <p class="mt-6 text-2xl font-medium text-stone-300 sm:text-3xl">
-          {{ currentQuestions.length }} kérdés következik
-        </p>
 
         <button
           type="button"
@@ -684,9 +763,10 @@ onUnmounted(() => {
       <section
         v-else-if="isQuestionPhase && activeQuestionItem"
         class="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center"
+        :class="activeQuestionItem.type === 'order' ? 'min-h-0' : ''"
       >
         <!-- Top Row: Round / Bonus Badge + Timer & Progress Bar -->
-        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex shrink-0 flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div class="flex flex-wrap items-center gap-3">
             <span
               v-if="phase === 'bonus_question'"
@@ -718,15 +798,9 @@ onUnmounted(() => {
           <div class="flex flex-1 items-center gap-4 lg:max-w-md">
             <div class="h-5 flex-1 overflow-hidden rounded-full border border-white/15 bg-[#181C20] p-0.5">
               <div
-                class="h-full rounded-full transition-all duration-500"
-                :class="[
-                  timeLeft <= 5
-                    ? 'bg-rose-500'
-                    : timeLeft <= 10
-                      ? 'bg-[#F59E0B]'
-                      : 'bg-[#F59E0B]'
-                ]"
-                :style="{ width: `${progressPercent}%` }"
+                class="h-full w-full origin-left rounded-full transition-colors duration-300 will-change-transform"
+                :class="timeLeft <= 5 ? 'bg-rose-500' : 'bg-[#F59E0B]'"
+                :style="{ transform: `scaleX(${progressPercent / 100})` }"
               />
             </div>
 
@@ -753,22 +827,34 @@ onUnmounted(() => {
 
         <!-- Question Card -->
         <div
-          class="my-6 flex flex-col items-center justify-center rounded-3xl border bg-[#181C20] p-7 text-center shadow-2xl sm:p-10"
-          :class="phase === 'bonus_question' ? 'border-[#F59E0B]/40' : 'border-white/15'"
+          class="flex flex-col items-center justify-center rounded-3xl border bg-[#181C20] text-center shadow-2xl"
+          :class="[
+            phase === 'bonus_question' ? 'border-[#F59E0B]/40' : 'border-white/15',
+            activeQuestionItem.type === 'order'
+              ? 'my-3 min-h-0 flex-1 overflow-hidden px-6 py-4 sm:px-8 sm:py-5'
+              : 'my-6 p-7 sm:p-10'
+          ]"
         >
           <p
             class="whitespace-pre-line font-display font-bold leading-snug text-white lg:leading-tight"
-            :class="activeMediaType === 'image' ? 'text-2xl sm:text-4xl' : 'text-3xl sm:text-5xl'"
+            :class="
+              activeQuestionItem.type === 'order'
+                ? 'text-xl sm:text-3xl lg:text-4xl'
+                : activeMediaType === 'image'
+                  ? 'text-2xl sm:text-4xl'
+                  : 'text-3xl sm:text-5xl'
+            "
           >
             {{ activeQuestionItem.promptText || '(Üres kérdés)' }}
           </p>
 
           <!-- Question Image Media -->
-          <div v-if="activeMediaType === 'image'" class="mt-6 w-full">
+          <div v-if="activeMediaType === 'image'" :class="activeQuestionItem.type === 'order' ? 'mt-3 w-full' : 'mt-6 w-full'">
             <img
               :src="activeMediaUrl"
               alt="Kérdéshez tartozó kép"
-              class="mx-auto max-h-[45vh] w-auto max-w-full rounded-2xl border border-white/15 object-contain shadow-2xl"
+              class="mx-auto w-auto max-w-full rounded-2xl border border-white/15 object-contain shadow-2xl"
+              :class="activeQuestionItem.type === 'order' ? 'max-h-[24vh]' : 'max-h-[45vh]'"
             />
           </div>
 
@@ -876,19 +962,21 @@ onUnmounted(() => {
             </div>
           </div>
 
-          <!-- Order Question Items (Shuffled Deterministically, NO blue badge/header text, NO numbering) -->
+          <!-- Order Question Items (Shuffled Deterministically, labeled A, B, C, D in display order) -->
           <div
             v-else-if="activeQuestionItem.type === 'order'"
-            class="mt-8 w-full max-w-3xl space-y-3 text-left"
+            class="mt-4 w-full max-w-4xl space-y-2.5 text-left"
           >
             <div
-              v-for="(item, idx) in shuffledOrderItems"
-              :key="`${idx}-${item}`"
-              class="flex items-center gap-4 rounded-2xl border border-white/15 bg-[#121518] px-6 py-3.5"
+              v-for="entry in shuffledOrderItems"
+              :key="`${entry.origIdx}-${entry.letter}`"
+              class="flex items-center gap-3.5 rounded-2xl border border-white/15 bg-[#121518] px-5 py-2.5 sm:py-3"
             >
-              <span class="h-3.5 w-3.5 shrink-0 rounded-full bg-[#F59E0B]" />
-              <span class="text-xl font-bold text-stone-100 sm:text-3xl">
-                {{ item }}
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#F59E0B]/30 bg-[#F59E0B]/15 font-display text-lg font-bold text-[#F59E0B] sm:h-10 sm:w-10 sm:text-xl">
+                {{ entry.letter }}
+              </span>
+              <span class="text-base font-bold leading-snug text-stone-100 sm:text-xl lg:text-2xl">
+                {{ entry.text }}
               </span>
             </div>
           </div>
@@ -929,8 +1017,9 @@ onUnmounted(() => {
       <section
         v-else-if="isAnswerPhase && activeAnswerItem"
         class="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center"
+        :class="activeAnswerItem.type === 'order' ? 'min-h-0' : ''"
       >
-        <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex shrink-0 flex-wrap items-center justify-between gap-4">
           <div class="flex items-center gap-3">
             <span class="rounded-xl border border-[#10B981]/40 bg-[#10B981]/15 px-4 py-2 font-display text-lg font-bold text-[#10B981]">
               {{
@@ -945,13 +1034,26 @@ onUnmounted(() => {
           </span>
         </div>
 
-        <div class="mt-6 rounded-3xl border border-white/15 bg-[#181C20] p-7 text-center shadow-2xl sm:p-10">
+        <div
+          class="rounded-3xl border border-white/15 bg-[#181C20] text-center shadow-2xl"
+          :class="
+            activeAnswerItem.type === 'order'
+              ? 'mt-3 flex min-h-0 flex-1 flex-col justify-center overflow-hidden px-6 py-4 sm:px-8 sm:py-5'
+              : 'mt-6 p-7 sm:p-10'
+          "
+        >
           <!-- Question Prompt Always Visible Above Answer -->
-          <p class="whitespace-pre-line text-xl font-medium text-stone-300 sm:text-3xl">
+          <p
+            class="whitespace-pre-line font-medium text-stone-300"
+            :class="activeAnswerItem.type === 'order' ? 'text-lg sm:text-xl lg:text-2xl' : 'text-xl sm:text-3xl'"
+          >
             {{ activeAnswerItem.promptText || '(Üres kérdés)' }}
           </p>
 
-          <div class="my-6 h-px w-full bg-white/10" />
+          <div
+            class="h-px w-full bg-white/10"
+            :class="activeAnswerItem.type === 'order' ? 'my-3' : 'my-6'"
+          />
 
           <!-- Answer: Multiple Choice -->
           <template v-if="activeAnswerItem.type === 'multiple_choice'">
@@ -1011,22 +1113,22 @@ onUnmounted(() => {
             </div>
           </template>
 
-          <!-- Answer: Order (Numbered 1..3/4 in Correct Order) -->
+          <!-- Answer: Order (Shows original letters in correct order, e.g. B, D, A, C) -->
           <template v-else-if="activeAnswerItem.type === 'order'">
-            <p class="mb-4 text-sm font-bold uppercase tracking-widest text-[#10B981]">
-              Helyes sorrend
+            <p class="mb-3 text-sm font-bold uppercase tracking-widest text-[#10B981]">
+              Helyes sorrend: <span class="ml-1 text-base text-white sm:text-lg">{{ correctOrderLetterSummary }}</span>
             </p>
-            <div class="mx-auto max-w-3xl space-y-3 text-left">
+            <div class="mx-auto w-full max-w-4xl space-y-2.5 text-left">
               <div
-                v-for="(item, idx) in correctOrderItems"
-                :key="`${idx}-${item}`"
-                class="flex items-center gap-4 rounded-2xl border border-[#10B981]/40 bg-[#10B981]/10 px-6 py-3.5"
+                v-for="(entry, idx) in correctOrderItems"
+                :key="`${idx}-${entry.letter}`"
+                class="flex items-center gap-3.5 rounded-2xl border border-[#10B981]/40 bg-[#10B981]/10 px-5 py-2.5 sm:py-3"
               >
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#10B981] font-display text-xl font-bold text-[#121518]">
-                  {{ idx + 1 }}.
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#10B981] font-display text-lg font-bold text-[#121518] sm:h-10 sm:w-10 sm:text-xl">
+                  {{ entry.letter }}
                 </span>
-                <span class="text-xl font-extrabold text-white sm:text-3xl">
-                  {{ item }}
+                <span class="text-base font-extrabold leading-snug text-white sm:text-xl lg:text-2xl">
+                  {{ entry.text }}
                 </span>
               </div>
             </div>
@@ -1043,11 +1145,12 @@ onUnmounted(() => {
           </template>
 
           <!-- Answer Image Media -->
-          <div v-if="activeMediaType === 'image'" class="mt-6 w-full">
+          <div v-if="activeMediaType === 'image'" :class="activeAnswerItem.type === 'order' ? 'mt-3 w-full' : 'mt-6 w-full'">
             <img
               :src="activeMediaUrl"
               alt="Megoldáshoz tartozó kép"
-              class="mx-auto max-h-[45vh] w-auto max-w-full rounded-2xl border border-[#10B981]/40 object-contain shadow-2xl"
+              class="mx-auto w-auto max-w-full rounded-2xl border border-[#10B981]/40 object-contain shadow-2xl"
+              :class="activeAnswerItem.type === 'order' ? 'max-h-[24vh]' : 'max-h-[45vh]'"
             />
           </div>
 
@@ -1171,7 +1274,8 @@ onUnmounted(() => {
       <!-- Bottom Presenter Controls -->
       <footer
         v-if="phase !== 'rules'"
-        class="mx-auto mt-6 flex w-full max-w-6xl shrink-0 flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5"
+        class="mx-auto flex w-full max-w-6xl shrink-0 flex-wrap items-center justify-between gap-4 border-t border-white/10"
+        :class="isOrderQuestionActive || isOrderAnswerActive ? 'mt-3 pt-3' : 'mt-6 pt-5'"
       >
         <button
           type="button"
